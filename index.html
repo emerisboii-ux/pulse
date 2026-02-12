@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>The Twilight Bloom</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-deep: #1a1a2e;
+            --bg-royal: #16213e;
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --text-main: #ffffff;
+            --text-muted: rgba(255, 255, 255, 0.7);
+            --accent-purple: #e94560;
+            --heart-color: #c77dff;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent; /* Removes blue tap box on Android */
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, var(--bg-deep), var(--bg-royal), #2a1b3d);
+            background-size: 400% 400%;
+            animation: gradientMove 15s ease infinite;
+            color: var(--text-main);
+            height: 100dvh; /* Dynamic Viewport Height for mobile */
+            overflow-y: auto;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* --- Animations --- */
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+            100% { transform: translateY(0px); }
+        }
+
+        @keyframes wiggle {
+            0% { transform: rotate(0deg); }
+            25% { transform: rotate(-10deg); }
+            50% { transform: rotate(10deg); }
+            75% { transform: rotate(-5deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        @keyframes particleUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-100px) scale(0); opacity: 0; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Layout Containers --- */
+        #app {
+            width: 100%;
+            max-width: 450px; /* Limits width on larger screens */
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            padding-bottom: 40px;
+        }
+
+        /* --- Glass Cards --- */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        /* --- Header: Clocks --- */
+        .celestial-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            animation-delay: 0s;
+        }
+
+        .clock-container {
+            flex: 1;
+        }
+
+        .clock-label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+            font-weight: 700;
+        }
+
+        .clock-time {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .time-diff {
+            font-size: 0.75rem;
+            color: var(--accent-purple);
+            margin-top: 5px;
+            font-weight: 500;
+            grid-column: span 2;
+        }
+
+        /* --- Hero: Ferret --- */
+        .hero-section {
+            position: relative;
+            animation-delay: 1s;
+            cursor: pointer; /* Indicates tappable */
+        }
+        
+        .hero-section:active {
+            transform: scale(0.98);
+        }
+
+        .ferret-svg {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto;
+            display: block;
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .ferret-animating {
+            animation: wiggle 0.4s ease-in-out;
+        }
+
+        .hug-counter {
+            margin-top: 15px;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .hug-count-num {
+            color: var(--accent-purple);
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        /* Particle Container */
+        .particle-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: visible;
+        }
+        
+        .heart-particle {
+            position: absolute;
+            color: var(--heart-color);
+            font-size: 20px;
+            animation: particleUp 1.5s ease-out forwards;
+        }
+
+        /* --- Tracker: Tulip --- */
+        .tulip-section {
+            animation-delay: 2s;
+        }
+
+        .tulip-svg {
+            width: 80px;
+            height: 120px;
+            margin: 0 auto 15px auto;
+            display: block;
+        }
+
+        /* The bloom transformation target */
+        #tulip-head {
+            transform-origin: 50% 80%; /* Pivot from bottom of flower head */
+            transition: transform 1s ease-in-out, fill 1s ease;
+        }
+
+        .countdown-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px;
+        }
+
+        .time-unit {
+            background: rgba(0,0,0,0.2);
+            border-radius: 12px;
+            padding: 8px 4px;
+        }
+
+        .unit-num {
+            font-size: 1.2rem;
+            font-weight: 700;
+            display: block;
+        }
+
+        .unit-label {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        /* --- Wisdom Box --- */
+        .wisdom-section {
+            animation-delay: 3s;
+            padding-bottom: 25px;
+        }
+
+        .wisdom-text {
+            font-style: italic;
+            font-size: 1.1rem;
+            line-height: 1.5;
+            min-height: 60px; /* Prevent jump */
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .fade-anim {
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        .smile-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 1rem;
+            /* Mobile touch target optimization */
+            min-width: 150px;
+            min-height: 44px;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        .smile-btn:active {
+            background: rgba(233, 69, 96, 0.3);
+            transform: scale(0.95);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="app">
+        
+        <div class="glass-card celestial-header">
+            <div class="clock-container">
+                <div class="clock-label">Raissa</div>
+                <div class="clock-time" id="clock-raissa">00:00</div>
+            </div>
+            <div style="font-size: 1.5rem; opacity: 0.5">|</div>
+            <div class="clock-container">
+                <div class="clock-label">Azul</div>
+                <div class="clock-time" id="clock-azul">00:00</div>
+            </div>
+        </div>
+        <div class="time-diff" id="time-diff-text" style="text-align: center; margin-top: -10px;">
+            Calculating...
+        </div>
+
+        <div class="glass-card hero-section" id="ferret-card">
+            <div class="particle-container" id="particles"></div>
+            
+            <svg class="ferret-svg" id="ferret-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M25 60 C25 40, 35 25, 50 25 C65 25, 75 40, 75 60 C75 80, 65 90, 50 90 C35 90, 25 80, 25 60 Z" fill="#E0E0E0" opacity="0.9"/>
+                <path d="M35 60 C35 50, 40 40, 50 40 C60 40, 65 50, 65 60 C65 75, 60 82, 50 82 C40 82, 35 75, 35 60 Z" fill="#FFFFFF" opacity="0.6"/>
+                <circle cx="35" cy="30" r="8" fill="#E0E0E0"/>
+                <circle cx="65" cy="30" r="8" fill="#E0E0E0"/>
+                <circle cx="35" cy="30" r="4" fill="#16213e" opacity="0.2"/>
+                <circle cx="65" cy="30" r="4" fill="#16213e" opacity="0.2"/>
+                <circle cx="43" cy="50" r="3" fill="#16213e"/>
+                <circle cx="57" cy="50" r="3" fill="#16213e"/>
+                <ellipse cx="50" cy="55" rx="4" ry="3" fill="#e94560"/>
+                <circle cx="35" cy="75" r="5" fill="#E0E0E0"/>
+                <circle cx="65" cy="75" r="5" fill="#E0E0E0"/>
+            </svg>
+
+            <div class="hug-counter">
+                Digital Hugs Sent: <br>
+                <span class="hug-count-num" id="hug-count">0</span>
+            </div>
+            <div style="font-size: 0.7rem; margin-top: 5px; opacity: 0.6">Tap to send a hug</div>
+        </div>
+
+        <div class="glass-card tulip-section">
+            <div style="font-size: 0.9rem; margin-bottom: 10px; color: var(--accent-purple); font-weight: 700;">
+                First Meeting
+            </div>
+
+            <svg class="tulip-svg" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
+                <path d="M50 110 Q55 80 50 50" stroke="#69b578" stroke-width="4" fill="none"/>
+                <path d="M50 110 Q30 90 20 70 Q40 85 50 100" fill="#69b578" opacity="0.8"/>
+                <path d="M50 110 Q70 90 80 70 Q60 85 50 100" fill="#69b578" opacity="0.8"/>
+                
+                <g id="tulip-head">
+                    <path d="M30 20 C30 20, 30 50, 50 60 C70 50, 70 20, 70 20 C70 20, 50 35, 30 20" fill="#b14aed"/>
+                    <path d="M35 20 C35 20, 40 45, 50 55 C60 45, 65 20, 65 20" fill="#9d36d6"/>
+                    <ellipse cx="50" cy="25" rx="5" ry="10" fill="#e0aaff"/>
+                </g>
+            </svg>
+
+            <div class="countdown-grid" id="countdown">
+                <div class="time-unit"><span class="unit-num" id="d">0</span><span class="unit-label">Days</span></div>
+                <div class="time-unit"><span class="unit-num" id="h">0</span><span class="unit-label">Hrs</span></div>
+                <div class="time-unit"><span class="unit-num" id="m">0</span><span class="unit-label">Min</span></div>
+                <div class="time-unit"><span class="unit-num" id="s">0</span><span class="unit-label">Sec</span></div>
+            </div>
+        </div>
+
+        <div class="glass-card wisdom-section">
+            <div class="wisdom-text" id="quote-display">
+                </div>
+            <button class="smile-btn" id="smile-btn">Give me a smile</button>
+        </div>
+
+    </div>
+
+    <script>
+        // --- CONFIGURATION START ---
+        
+        // 1. Timezones (IANA format handles DST automatically)
+        const TIMEZONE_RAISSA = 'Europe/Bucharest';    // Romania (Constanța)
+        const TIMEZONE_AZUL = 'Africa/Johannesburg';   // South Africa (KZN)
+
+        // 2. First Meeting Date: January 31st, 2027
+        // (Year, MonthIndex 0-11, Day, Hour) -> Jan is 0
+        const REUNION_DATE = new Date(2027, 0, 31, 12, 0, 0); 
+
+        // 3. Wisdom Messages
+        const MESSAGES = [
+            "Distance is just a test to see how far love can travel.",
+            "You are my favorite notification.",
+            "Look at the moon. I'm looking at it too.",
+            "I carry your heart with me (I carry it in my heart).",
+            "Soon, the only space between us will be a hug.",
+            "Every second passed is a second closer to you.",
+            "You are worth every mile.",
+            "Thinking of you keeps me awake. Dreaming of you keeps me asleep."
+        ];
+
+        // --- CONFIGURATION END ---
+
+        // --- 1. Clock Logic ---
+        function updateClocks() {
+            const now = new Date();
+            
+            // Format options
+            const options = { hour: '2-digit', minute: '2-digit', hour12: false };
+
+            // Get times specific to zones
+            const raissaString = now.toLocaleTimeString('en-GB', { ...options, timeZone: TIMEZONE_RAISSA });
+            const azulString = now.toLocaleTimeString('en-GB', { ...options, timeZone: TIMEZONE_AZUL });
+
+            document.getElementById('clock-raissa').innerText = raissaString;
+            document.getElementById('clock-azul').innerText = azulString;
+
+            // Calculate Difference Dynamically (robust against DST changes)
+            // We create date objects for the "same" instant in both zones
+            const dateStr = now.toISOString();
+            const dateRaissa = new Date(new Date().toLocaleString("en-US", { timeZone: TIMEZONE_RAISSA }));
+            const dateAzul = new Date(new Date().toLocaleString("en-US", { timeZone: TIMEZONE_AZUL }));
+            
+            // Difference in hours
+            const diffHours = (dateRaissa.getTime() - dateAzul.getTime()) / 3600000;
+            const diffAbs = Math.abs(Math.round(diffHours));
+            
+            let msg = "";
+            if (diffAbs === 0) {
+                msg = "No time difference";
+            } else {
+                msg = `${diffAbs} hour${diffAbs > 1 ? 's' : ''} difference`;
+            }
+            
+            document.getElementById('time-diff-text').innerText = msg;
+        }
+        setInterval(updateClocks, 1000);
+        updateClocks(); // Initial call
+
+        // --- 2. Ferret Logic ---
+        const ferretCard = document.getElementById('ferret-card');
+        const ferretSvg = document.getElementById('ferret-svg');
+        const hugCountDisplay = document.getElementById('hug-count');
+        const particleContainer = document.getElementById('particles');
+
+        // Load hugs
+        let hugs = localStorage.getItem('twilight_hugs') || 0;
+        hugCountDisplay.innerText = hugs;
+
+        ferretCard.addEventListener('click', (e) => {
+            // Increment
+            hugs++;
+            localStorage.setItem('twilight_hugs', hugs);
+            hugCountDisplay.innerText = hugs;
+
+            // Animate Ferret
+            ferretSvg.classList.remove('ferret-animating');
+            void ferretSvg.offsetWidth; // trigger reflow
+            ferretSvg.classList.add('ferret-animating');
+
+            // Spawn Particles
+            createHearts(e.clientX, e.clientY);
+        });
+
+        function createHearts(x, y) {
+            // Create 5 hearts
+            for(let i=0; i<5; i++) {
+                const heart = document.createElement('span');
+                heart.innerHTML = '❤';
+                heart.classList.add('heart-particle');
+                
+                // Random spread relative to tap or center
+                const rect = ferretCard.getBoundingClientRect();
+                const startX = (x || rect.left + rect.width/2) - rect.left;
+                const startY = (y || rect.top + rect.height/2) - rect.top;
+
+                const randomX = (Math.random() - 0.5) * 60;
+                
+                heart.style.left = `${startX + randomX}px`;
+                heart.style.top = `${startY}px`;
+                
+                heart.style.fontSize = `${16 + Math.random() * 16}px`;
+
+                particleContainer.appendChild(heart);
+
+                setTimeout(() => {
+                    heart.remove();
+                }, 1500);
+            }
+        }
+
+        // --- 3. Tulip Tracker Logic ---
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const distance = REUNION_DATE.getTime() - now;
+
+            if (distance < 0) {
+                document.getElementById('countdown').innerHTML = "<div class='unit-num' style='grid-column: span 4; font-size: 1.5rem'>REUNITED!</div>";
+                document.getElementById('tulip-head').style.transform = "scale(1.2)";
+                document.getElementById('tulip-head').style.fill = "#ff006e";
+                return;
+            }
+
+            const d = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const h = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const m = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const s = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById('d').innerText = d;
+            document.getElementById('h').innerText = h;
+            document.getElementById('m').innerText = m;
+            document.getElementById('s').innerText = s;
+
+            // Blooming Logic
+            const maxDaysForScale = 365; 
+            let bloomScale = 1; 
+            
+            if(d > maxDaysForScale) {
+                bloomScale = 0.5; 
+            } else {
+                const percentage = 1 - (d / maxDaysForScale); 
+                bloomScale = 0.5 + (percentage * 0.6);
+            }
+
+            document.getElementById('tulip-head').style.transform = `scale(${bloomScale})`;
+        }
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        // --- 4. Wisdom Box Logic ---
+        const quoteDisplay = document.getElementById('quote-display');
+        const smileBtn = document.getElementById('smile-btn');
+
+        function setNewQuote() {
+            quoteDisplay.classList.remove('fade-anim');
+            const randomMsg = MESSAGES[Math.floor(Math.random() * MESSAGES.length)];
+            void quoteDisplay.offsetWidth;
+            quoteDisplay.innerText = `"${randomMsg}"`;
+            quoteDisplay.classList.add('fade-anim');
+        }
+
+        smileBtn.addEventListener('click', setNewQuote);
+        setNewQuote(); 
+
+    </script>
+</body>
+</html>
